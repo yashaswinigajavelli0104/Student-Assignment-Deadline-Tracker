@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}Subjects{% endblock %}
+{% block page_title %}Subjects{% endblock %}
+{% block page_subtitle %}Organize your assignments by subject.{% endblock %}
+
+{% block content %}
+
+<div class="page-title-row">
+  <div>
+    <h2>📂 Subject Management</h2>
+    <p>{{ subjects|length }} subject{{ 's' if subjects|length != 1 else '' }} configured</p>
+  </div>
+</div>
+
+<!-- Add Subject Form -->
+<div class="add-subject-form">
+  <h3>➕ Add New Subject</h3>
+  <form method="POST" action="{{ url_for('add_subject') }}"
+        style="display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap">
+    <div class="form-group" style="flex:1;min-width:200px">
+      <label for="name">Subject Name <span class="required">*</span></label>
+      <input type="text" id="name" name="name" class="form-control"
+             placeholder="e.g. Physics, Literature…" maxlength="80" required>
+    </div>
+    <div class="form-group">
+      <label for="color">Color Tag</label>
+      <div style="display:flex;align-items:center;gap:10px">
+        <input type="color" id="color" name="color" value="#4f46e5"
+               style="width:48px;height:40px;border-radius:8px;border:1.5px solid var(--gray-200);cursor:pointer;padding:2px">
+        <span style="font-size:12px;color:var(--gray-400)">Pick a color</span>
+      </div>
+    </div>
+    <div>
+      <button type="submit" class="btn btn-primary">Save Subject</button>
+    </div>
+  </form>
+</div>
+
+<!-- Subject Grid -->
+{% if subjects %}
+<div class="subject-grid">
+  {% for s in subjects %}
+  <div class="subject-card">
+    <div class="subject-card-icon" style="background:{{ s.color }}22;color:{{ s.color }}">
+      📂
+    </div>
+    <div class="subject-card-info">
+      <h4>{{ s.name }}</h4>
+      <span>{{ counts.get(s.id, 0) }} assignment{{ 's' if counts.get(s.id, 0) != 1 else '' }}</span>
+    </div>
+    <div class="subject-card-actions" style="display:flex;gap:8px">
+      <a href="{{ url_for('assignments') }}?subject={{ s.id }}"
+         class="btn btn-sm btn-secondary btn-icon" title="View assignments">👁️</a>
+      <button class="btn btn-sm btn-danger btn-icon" title="Delete subject"
+              onclick="confirmDelete(
+                '{{ url_for('delete_subject', subject_id=s.id) }}',
+                'Delete subject &quot;{{ s.name }}&quot;? All {{ counts.get(s.id, 0) }} linked assignment(s) will also be deleted!'
+              )">🗑️</button>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+  <div class="empty-icon">📂</div>
+  <h3>No subjects yet</h3>
+  <p>Add your first subject above to start organizing your assignments.</p>
+</div>
+{% endif %}
+
+<!-- Subjects Table for details -->
+{% if subjects %}
+<div class="card">
+  <div class="card-header">
+    <h3>📋 Subject Details</h3>
+  </div>
+  <div class="card-body" style="padding:0">
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr>
+            <th>Color</th>
+            <th>Subject Name</th>
+            <th>Assignments</th>
+            <th>Created</th>
+            <th style="text-align:center">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in subjects %}
+          <tr>
+            <td>
+              <span style="display:inline-block;width:20px;height:20px;border-radius:50%;background:{{ s.color }}"></span>
+            </td>
+            <td><strong>{{ s.name }}</strong></td>
+            <td>
+              <a href="{{ url_for('assignments') }}?subject={{ s.id }}"
+                 style="color:var(--primary);font-weight:600">
+                {{ counts.get(s.id, 0) }} assignment{{ 's' if counts.get(s.id, 0) != 1 else '' }}
+              </a>
+            </td>
+            <td style="color:var(--gray-400);font-size:12px">{{ s.created_at[:10] }}</td>
+            <td>
+              <div style="display:flex;gap:6px;justify-content:center">
+                <a href="{{ url_for('assignments') }}?subject={{ s.id }}"
+                   class="btn btn-sm btn-secondary">View</a>
+                <button class="btn btn-sm btn-danger btn-icon"
+                        onclick="confirmDelete(
+                          '{{ url_for('delete_subject', subject_id=s.id) }}',
+                          'Delete &quot;{{ s.name }}&quot;? All linked assignments will be deleted!'
+                        )">🗑️</button>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}

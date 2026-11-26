@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}Edit Assignment{% endblock %}
+{% block page_title %}Edit Assignment{% endblock %}
+{% block page_subtitle %}Update the details for this assignment.{% endblock %}
+
+{% block content %}
+<div style="max-width:760px">
+
+  <div class="page-title-row">
+    <div>
+      <h2>✏️ Edit Assignment</h2>
+      <p>All fields marked <span class="required">*</span> are required.</p>
+    </div>
+    <a href="{{ url_for('assignments') }}" class="btn btn-secondary">← Back to Assignments</a>
+  </div>
+
+  <div class="card">
+    <div class="card-body">
+      <form method="POST" action="{{ url_for('edit_assignment', assignment_id=assignment.id) }}" novalidate>
+
+        <div class="form-grid">
+
+          <!-- Title -->
+          <div class="form-group full-width">
+            <label for="title">Assignment Title <span class="required">*</span></label>
+            <input type="text" id="title" name="title" class="form-control"
+                   placeholder="e.g. Chapter 5 Summary…"
+                   value="{{ form.get('title', '') }}" required maxlength="200">
+          </div>
+
+          <!-- Subject -->
+          <div class="form-group">
+            <label for="subject_id">Subject <span class="required">*</span></label>
+            <select id="subject_id" name="subject_id" class="form-control" required>
+              <option value="">— Select Subject —</option>
+              {% for s in subjects %}
+                <option value="{{ s.id }}" {{ 'selected' if form.get('subject_id')|string == s.id|string else '' }}>
+                  {{ s.name }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <!-- Priority -->
+          <div class="form-group">
+            <label for="priority">Priority <span class="required">*</span></label>
+            <select id="priority" name="priority" class="form-control">
+              <option value="low"    {{ 'selected' if form.get('priority') == 'low' }}>🟢 Low</option>
+              <option value="medium" {{ 'selected' if form.get('priority') == 'medium' }}>🟡 Medium</option>
+              <option value="high"   {{ 'selected' if form.get('priority') == 'high' }}>🔴 High</option>
+            </select>
+          </div>
+
+          <!-- Assigned Date -->
+          <div class="form-group">
+            <label for="assigned_date">Assigned Date <span class="required">*</span></label>
+            <input type="date" id="assigned_date" name="assigned_date" class="form-control"
+                   value="{{ form.get('assigned_date', '') }}" required>
+          </div>
+
+          <!-- Due Date -->
+          <div class="form-group">
+            <label for="due_date">Due Date <span class="required">*</span></label>
+            <input type="date" id="due_date" name="due_date" class="form-control"
+                   value="{{ form.get('due_date', '') }}" required>
+          </div>
+
+          <!-- Status -->
+          <div class="form-group">
+            <label for="status">Status</label>
+            <select id="status" name="status" class="form-control">
+              <option value="pending"     {{ 'selected' if form.get('status') == 'pending' }}>⏳ Pending</option>
+              <option value="in_progress" {{ 'selected' if form.get('status') == 'in_progress' }}>🔄 In Progress</option>
+              <option value="completed"   {{ 'selected' if form.get('status') == 'completed' }}>✅ Completed</option>
+            </select>
+          </div>
+
+          <!-- Description -->
+          <div class="form-group full-width">
+            <label for="description">Description / Notes</label>
+            <textarea id="description" name="description" class="form-control"
+                      placeholder="Additional notes…">{{ form.get('description', '') }}</textarea>
+          </div>
+
+        </div>
+
+        <!-- Show assignment metadata -->
+        <div style="margin-top:16px;padding:12px 14px;background:var(--gray-50);border-radius:8px;font-size:12px;color:var(--gray-400)">
+          Created: {{ assignment.created_at }}  &nbsp;|&nbsp;  Last updated: {{ assignment.updated_at }}
+        </div>
+
+        <div style="display:flex;gap:12px;margin-top:20px">
+          <button type="submit" class="btn btn-primary">💾 Update Assignment</button>
+          <a href="{{ url_for('assignments') }}" class="btn btn-secondary">Cancel</a>
+          <button type="button" class="btn btn-danger" style="margin-left:auto"
+                  onclick="confirmDelete('{{ url_for('delete_assignment', assignment_id=assignment.id) }}',
+                  'Delete &quot;{{ assignment.title }}&quot;? This cannot be undone.')">
+            🗑️ Delete
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const assignedInput = document.getElementById('assigned_date');
+  const dueInput = document.getElementById('due_date');
+  assignedInput.addEventListener('change', () => {
+    if (dueInput.value && dueInput.value < assignedInput.value) dueInput.value = '';
+  });
+</script>
+{% endblock %}
